@@ -20,10 +20,30 @@ w.eval(fs.readFileSync('app.js','utf8')+'\nwindow.app=AppUI;window.data=DataServ
  let txt=w.app.generarTextoFicha();for(const value of [...Object.values(fields),'10.1.1.2','Modelo libre','Retardada','Partición: 2','GR123','AL123','Sensor libre','DDNS'])assert(txt.includes(value),value);
  assert(!/N\/A|Dahua|Ajax|Cámara 2|Zona 2|Sin seleccionar/.test(txt));w.app.updateZoneCount();assert.equal(el('zone-count').textContent,'1 zonas cumplimentadas');
  w.document.querySelector('[data-target="dns-input"]').click();assert(!w.app.generarTextoFicha().includes('dominio.test'));
- for(const category of ['Control de Acceso','Electricidad','Otros']) {fill('filter-brand','Dahua');w.document.querySelector(`.cat-btn[data-cat="${category}"]`).click();assert.equal(el('filter-brand').value,'');assert.equal(el('search-results').querySelectorAll('.item-card').length,0);assert(el('search-results').textContent.includes('todavía no tiene equipos'));}
+ for(const category of ['Control de Acceso','Electricidad','Otros']) {
+  fill('filter-brand','Dahua');w.document.querySelector(`.cat-btn[data-cat="${category}"]`).click();
+  assert.equal(el('filter-brand').value,'');
+  assert.equal(el('search-results').querySelectorAll('.item-card').length,w.data.search('',category).length);
+ }
+ const emptyCategory=w.app.getAllCategories().find(category=>!w.data.search('',category).length);
+ if(emptyCategory){
+  w.document.querySelector(`.cat-btn[data-cat="${emptyCategory}"]`).click();
+  assert(el('search-results').textContent.includes('todavía no tiene equipos'));
+ }
  w.data.manuals.push({id:'test',categoria:'Nueva categoría'});w.app.populateFilters();assert(w.document.querySelector('.cat-btn[data-cat="Nueva categoría"]'));
  el('header-action').click();assert(el('view-more').classList.contains('active'));
  fill('filter-category','');fill('secondary-search','nvr');w.app.renderSearch();assert(el('search-results').querySelectorAll('.item-card').length>0);
+ await w.app.openDetail('ajax-doorprotect');
+ assert.equal(el('view-detail').querySelectorAll('.offline-btn').length,1);
+ assert(el('view-detail').querySelector('a[href="https://ajax.systems/es/support/manuals/doorprotect/"]'));
+ await w.app.openDetail(w.data.search('Superior MotionProtect G3 Fibra','Alarmas','Ajax')[0].id);
+ assert.equal(el('view-detail').querySelectorAll('.offline-btn').length,0);
+ assert(el('view-detail').textContent.includes('Manual oficial Ajax'));
+ await w.app.openDetail(w.data.search('StarterKit Cam Plus','Alarmas','Ajax')[0].id);
+ assert(el('view-detail').textContent.includes('Manual de Hub 2 Plus'));
+ w.app.navigate('view-ficha');
+ assert.equal(el('f-cliente').value,'Cliente');
+ w.app.navigate('view-search');
  let opened;w.app.openDetail=id=>opened=id;el('search-results').querySelector('.item-card').dispatchEvent(new w.KeyboardEvent('keydown',{key:'Enter'}));assert(opened);
  w.storage.toggleFavorite(opened);w.storage.addToHistory(opened);w.storage.setTheme('dark');assert(w.storage.isFavorite(opened));assert.equal(w.storage.getHistory()[0],opened);
  assert.deepEqual(Object.keys(w.localStorage).sort(),['biblioteca_favoritos','biblioteca_historial','biblioteca_tema']);

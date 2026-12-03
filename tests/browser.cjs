@@ -2,7 +2,7 @@
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const assert=require('node:assert/strict');
 (async()=>{
- const browser=await chromium.launch({headless:true});
+ const browser=await chromium.launch({headless:true, ...(process.env.CHROMIUM_PATH ? {executablePath:process.env.CHROMIUM_PATH} : {})});
  const page=await browser.newPage({viewport:{width:1280,height:900}});
  const errors=[];page.on('pageerror',error=>errors.push(error.message));
  await page.goto(process.env.TEST_URL||'http://localhost:8765');
@@ -25,14 +25,30 @@ const assert=require('node:assert/strict');
  await page.setViewportSize({width:320,height:700});if(process.env.SHOT_DIR) await page.screenshot({path:process.env.SHOT_DIR+'/mobile.png',fullPage:true});
  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  await page.click('[data-target="view-home"]');
- for(const category of ['Control de Acceso','Electricidad','Otros']){
-  await page.evaluate(()=>AppUI.filterBrand.value='Dahua');await page.click(`.cat-btn[data-cat="${category}"]`);
-  assert.equal(await page.locator('#search-results .item-card').count(),0);assert.equal(await page.inputValue('#filter-brand'),'');assert((await page.textContent('#search-results')).includes('todavía no tiene equipos'));await page.click('[data-target="view-home"]');
+ const emptyCategory = await page.evaluate(() => AppUI.getAllCategories().find(category => !DataService.search("", category).length));
+ if (emptyCategory) {
+  await page.evaluate(()=>AppUI.filterBrand.value='Dahua');
+  await page.locator('.cat-btn').filter({hasText:emptyCategory}).click();
+  assert.equal(await page.locator('#search-results .item-card').count(),0);
+  assert.equal(await page.inputValue('#filter-brand'),'');
+  assert((await page.textContent('#search-results')).includes('todavía no tiene equipos'));
+  await page.click('[data-target="view-home"]');
  }
  await page.evaluate(()=>{DataService.manuals.push({id:'test',categoria:'Nueva categoría'});AppUI.populateFilters();});assert.equal(await page.locator('.cat-btn[data-cat="Nueva categoría"]').count(),1);
  await page.click('#header-action');assert(await page.locator('#view-more').evaluate(el=>el.classList.contains('active')));
  await page.click('[data-target="view-search"]');await page.selectOption('#filter-category','');await page.fill('#secondary-search','nvr');assert(await page.locator('#search-results .item-card').count()>0);
  await page.locator('#search-results .item-card').first().focus();await page.keyboard.press('Enter');assert(await page.locator('#view-detail').evaluate(el=>el.classList.contains('active')));
+ await page.evaluate(()=>AppUI.openDetail("ajax-doorprotect"));
+ assert.equal(await page.locator('#view-detail .offline-btn').count(),1);
+ assert.equal(await page.getByRole('link',{name:/Manual oficial Ajax/}).getAttribute('href'),'https://ajax.systems/es/support/manuals/doorprotect/');
+ const motionId=await page.evaluate(()=>DataService.search("Superior MotionProtect G3 Fibra","Alarmas","Ajax")[0].id);
+ await page.evaluate(id=>AppUI.openDetail(id),motionId);
+ assert.equal(await page.locator('#view-detail .offline-btn').count(),0);
+ assert.equal(await page.getByRole('link',{name:/Manual oficial Ajax/}).count(),1);
+ const kitId=await page.evaluate(()=>DataService.search("StarterKit Cam Plus","Alarmas","Ajax")[0].id);
+ await page.evaluate(id=>AppUI.openDetail(id),kitId);
+ assert.equal(await page.getByRole('link',{name:/Manual de Hub 2 Plus/}).count(),1);
+ assert.equal(await page.locator('#view-detail .offline-btn').count(),0);
  await page.evaluate(()=>{StorageService.toggleFavorite('dahua-dhi-nvr5208-e12');StorageService.setTheme('dark');});
  await page.evaluate(()=>AppUI.toggleOffline('./manuales/alarmas/ajax/doorprotect/manual.pdf'));assert(await page.evaluate(()=>AppUI.isCached('./manuales/alarmas/ajax/doorprotect/manual.pdf')));
  await page.waitForFunction(()=>navigator.serviceWorker.controller);

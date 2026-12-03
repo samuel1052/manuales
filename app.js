@@ -1,6 +1,6 @@
-const APP_VERSION = "1.3.0";
+const APP_VERSION = "1.4.0";
 
-const SHELL_CACHE = "a7-seguridad-shell-v1.3.0";
+const SHELL_CACHE = "a7-seguridad-shell-v1.4.0";
 const PDF_CACHE = "a7-seguridad-pdf-v1";
 
 class StorageService {
@@ -1053,6 +1053,34 @@ const AppUI = {
             const [type, url]
             of documents
         ) {
+
+            // Ajax publica estos manuales en páginas externas. No son PDF
+            // locales y no se ofrecen como descargas de la caché offline.
+            const officialManual = /^manual_oficial_(es|en)(?:_\d+)?$/.exec(type);
+            const componentNames = {
+                hub: "Hub", "hub-2": "Hub 2", "hub-2-plus": "Hub 2 Plus",
+                "hub-plus": "Hub Plus", motionprotect: "MotionProtect",
+                motioncam: "MotionCam", doorprotect: "DoorProtect",
+                ajaxspacecontrol: "SpaceControl"
+            };
+            const component = type.startsWith("guia_componente_")
+                ? componentNames[type.slice("guia_componente_".length)] : null;
+            if (officialManual || component || type === "soporte_oficial") {
+                const language = officialManual?.[1] === "en" ? " · Inglés" : "";
+                const ordinal = type.match(/_(\d+)$/)?.[1];
+                const label = officialManual
+                    ? `📕 Manual oficial Ajax${ordinal ? ` ${ordinal}` : ""}${language} · En línea`
+                    : component
+                        ? `📕 Manual de ${component} · En línea`
+                        : "🔗 Soporte oficial Ajax · En línea";
+                buttons.push(`
+                    <div class="doc-row">
+                        <a href="${this.escape(url)}" target="_blank"
+                           rel="noopener noreferrer" class="doc-btn">${label}</a>
+                    </div>
+                `);
+                continue;
+            }
 
             const offline =
                 await this.isCached(

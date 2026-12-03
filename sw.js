@@ -1,4 +1,4 @@
-const APP_VERSION = "1.3.0";
+const APP_VERSION = "1.4.0";
 const SHELL_CACHE = `a7-seguridad-shell-v${APP_VERSION}`;
 const PDF_CACHE = "a7-seguridad-pdf-v1";
 const SHELL_FILES = ["./", "./index.html", `./styles.css?v=${APP_VERSION}`, `./app.js?v=${APP_VERSION}`, "./manifest.json", "./manuales.json", "./assets/icons/icon-192.png", "./assets/icons/icon-512.png"];
