@@ -1,0 +1,43 @@
+{
+  "dahua-dhi-nvr5208-e12": {
+    "soporte_oficial": "https://www.dahuasecurity.com/es/download-center/product-resources"
+  },
+  "dahua-vto2202f-p": {
+    "soporte_oficial": "https://www.dahuasecurity.com/es/download-center/product-resources"
+  },
+  "risco-agility-4": {
+    "documentacion_cuenta": "https://riscogroup.com/es/rscm_product/agility-4/",
+    "manual_directo": "https://riscogroup.com/es/downloads-material/17591/",
+    "guia_oficial": "https://riscogroup.com/es/downloads-material/17523/"
+  },
+  "risco-lightsys-2": {
+    "documentacion_cuenta": "https://riscogroup.com/es/rscm_product/lightsys-2/",
+    "manual_directo": "https://riscogroup.com/es/downloads-material/21659/",
+    "guia_oficial": "https://riscogroup.com/es/downloads-material/21462/"
+  },
+  "risco-iwise-dt-am-g3": {
+    "documentacion_cuenta": "https://riscogroup.com/es/rscm_product/iwise/"
+  },
+  "risco-lightsys-plus": {
+    "documentacion_cuenta": "https://riscogroup.com/es/rscm_product/lightsys/",
+    "manual_directo": "https://riscogroup.com/es/downloads-material/16531/",
+    "guia_oficial": "https://riscogroup.com/es/downloads-material/16539/"
+  },
+  "hikvision-ds-7608": {
+    "manual_oficial_en": "https://www.hikvision.com/content/dam/hikvision/products/S000000001/S000000132/S000000007/S000000026/OFR000040/M000000605/User_Manual/UD34765B_Baseline_Network-Video-Recorder_User-Manual_V4.76.000_20230912.PDF",
+    "ficha_oficial": "https://assets.hikvision.com/prd/public/all/doc/m000000567/Datasheet-of-DS-7608NI-K2-NVR-D-or-E_4.71.410_20221026.pdf"
+  },
+  "ezviz-hp7": {
+    "indice_manuales": "https://support.ezviz.com/es-es/download/user_manual/HP7"
+  },
+  "tplink-tl-sg1006pp": {
+    "descargas_oficiales": "https://www.tp-link.com/es/support/download/tl-sg1006pp/"
+  },
+  "ubiquiti-cloudkey": {
+    "ficha_oficial": "https://techspecs.ui.com/unifi/accessories/uck-g2",
+    "guia_oficial_es": "https://dl.ui.com/qsg/UCK-G2/UCK-G2_ES.html"
+  },
+  "hikvision-ds-kv8113-ime1": {
+    "docs_familia": "https://www.hikvisioneurope.com/eu/portal/?dir=portal%2FTechnical+Materials%2F07++Video+Intercom"
+  }
+}

@@ -1,7 +1,8 @@
-const APP_VERSION = "1.4.0";
+const APP_VERSION = "1.5.0";
 const SHELL_CACHE = `a7-seguridad-shell-v${APP_VERSION}`;
 const PDF_CACHE = "a7-seguridad-pdf-v1";
-const SHELL_FILES = ["./", "./index.html", `./styles.css?v=${APP_VERSION}`, `./app.js?v=${APP_VERSION}`, "./manifest.json", "./manuales.json", "./assets/icons/icon-192.png", "./assets/icons/icon-512.png"];
+const CATALOG_FILES = ["actualizaciones", "dahua", "hikvision", "risco", "ezviz", "tp-link", "ubiquiti"].map(name => `./catalogos/${name}.json`);
+const SHELL_FILES = ["./", "./index.html", `./styles.css?v=${APP_VERSION}`, `./app.js?v=${APP_VERSION}`, "./manifest.json", "./manuales.json", ...CATALOG_FILES, "./assets/icons/icon-192.png", "./assets/icons/icon-512.png"];
 const shellURL = path => new URL(path, self.registration.scope).href;
 
 async function shellReady() {

@@ -1,6 +1,6 @@
-const APP_VERSION = "1.4.0";
+const APP_VERSION = "1.5.0";
 
-const SHELL_CACHE = "a7-seguridad-shell-v1.4.0";
+const SHELL_CACHE = "a7-seguridad-shell-v1.5.0";
 const PDF_CACHE = "a7-seguridad-pdf-v1";
 
 class StorageService {
@@ -104,7 +104,28 @@ class DataService {
                 );
             }
 
-            this.manuals = data;
+            const brands = {dahua: "Dahua", hikvision: "Hikvision", risco: "Risco",
+                ezviz: "EZVIZ", "tp-link": "TP-Link", ubiquiti: "Ubiquiti"};
+            const existingUpdates = fetch("./catalogos/actualizaciones.json", {cache: "no-cache"})
+                .then(response => response.ok ? response.json() : {})
+                .catch(() => ({}));
+            const loads = await Promise.all(Object.entries(brands).map(async ([key, brand]) => {
+                try {
+                    const response = await fetch(`./catalogos/${key}.json`, {cache: "no-cache"});
+                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                    const rows = await response.json();
+                    return rows.map(([ref, modelo, categoria, tipo, documentos, fabricante, tags]) =>
+                        ({id: `${key}-catalogo-${ref}`, marca: brand, modelo, categoria, tipo,
+                          documentos, fabricante, tags: tags || []}));
+                } catch (error) {
+                    console.error(`Catálogo no disponible: ${brand}`, error);
+                    return [];
+                }
+            }));
+            const updates = await existingUpdates;
+            const originals = data.map(item => Object.hasOwn(updates, item.id)
+                ? {...item, documentos: {...item.documentos, ...updates[item.id]}} : item);
+            this.manuals = originals.concat(...loads);
 
             return true;
 
@@ -857,12 +878,27 @@ const AppUI = {
         }
 
 
-        results.forEach(item => {
-
-            this.searchResults.appendChild(
-                this.createItemCard(item)
-            );
-        });
+        // Renderizar miles de fichas de golpe bloquea el buscador en móvil.
+        const pageSize = 60;
+        let shown = 0;
+        const more = document.createElement("button");
+        more.type = "button";
+        more.className = "doc-btn secondary";
+        const appendPage = () => {
+            more.remove();
+            const fragment = document.createDocumentFragment();
+            for (const item of results.slice(shown, shown + pageSize)) {
+                fragment.appendChild(this.createItemCard(item));
+            }
+            shown += fragment.childNodes.length;
+            this.searchResults.appendChild(fragment);
+            if (shown < results.length) {
+                more.textContent = `Ver más (${shown} de ${results.length})`;
+                this.searchResults.appendChild(more);
+            }
+        };
+        more.addEventListener("click", appendPage);
+        appendPage();
     },
 
 
@@ -1065,14 +1101,27 @@ const AppUI = {
             };
             const component = type.startsWith("guia_componente_")
                 ? componentNames[type.slice("guia_componente_".length)] : null;
-            if (officialManual || component || type === "soporte_oficial") {
+            const externalLabels = {
+                soporte_oficial: "🔗 Soporte oficial",
+                indice_manuales: "📕 Manuales de este modelo",
+                descargas_oficiales: "🔗 Descargas de este modelo",
+                ficha_oficial: "⚙️ Ficha técnica oficial",
+                guia_oficial: "🛠️ Guía de instalación oficial",
+                guia_oficial_es: "🛠️ Guía de instalación oficial",
+                guia_oficial_en: "🛠️ Guía de instalación oficial · Inglés",
+                documentacion_cuenta: "🔒 Descargas oficiales · Puede requerir cuenta",
+                docs_familia: "📚 Documentación oficial de la familia",
+                manual_directo: "📕 Manual oficial"
+            };
+            const externalLabel = Object.hasOwn(externalLabels, type) ? externalLabels[type] : "";
+            if (officialManual || component || externalLabel) {
                 const language = officialManual?.[1] === "en" ? " · Inglés" : "";
                 const ordinal = type.match(/_(\d+)$/)?.[1];
                 const label = officialManual
-                    ? `📕 Manual oficial Ajax${ordinal ? ` ${ordinal}` : ""}${language} · En línea`
+                    ? `📕 Manual oficial ${this.escape(item.marca)}${ordinal ? ` ${ordinal}` : ""}${language} · En línea`
                     : component
                         ? `📕 Manual de ${component} · En línea`
-                        : "🔗 Soporte oficial Ajax · En línea";
+                        : `${externalLabel}${item.marca === "Ajax" && type === "soporte_oficial" ? " Ajax" : ""} · En línea`;
                 buttons.push(`
                     <div class="doc-row">
                         <a href="${this.escape(url)}" target="_blank"

@@ -1,11 +1,11 @@
 const {JSDOM}=require(process.env.JSDOM_MODULE||'jsdom');
 const fs=require('node:fs'),assert=require('node:assert/strict');
 const dom=new JSDOM(fs.readFileSync('index.html','utf8'),{url:'https://example.test/manuales/',runScripts:'outside-only'});
-const w=dom.window;w.fetch=async()=>({ok:true,json:async()=>JSON.parse(fs.readFileSync('manuales.json','utf8'))});
+const w=dom.window;w.fetch=async(url)=>({ok:true,json:async()=>JSON.parse(fs.readFileSync(url,'utf8'))});
 w.eval(fs.readFileSync('app.js','utf8')+'\nwindow.app=AppUI;window.data=DataService;window.storage=StorageService;');
 (async()=>{
  w.app.cacheDOM();w.app.bindEvents();w.app.populateFilters();
- let release;const originalFetch=w.fetch;w.fetch=async()=>{await new Promise(resolve=>release=resolve);return originalFetch();};
+ let release;const originalFetch=w.fetch;w.fetch=async(url)=>{if(url==='./manuales.json')await new Promise(resolve=>release=resolve);return originalFetch(url);};
  const loading=w.app.initializeApp();w.document.querySelector('.cat-btn[data-cat="Alarmas"]').click();release();await loading;
  assert.equal(w.document.getElementById('filter-category').value,'Alarmas');assert(w.document.querySelectorAll('#search-results .item-card').length>0);
  w.app.navigate('view-ficha');
@@ -23,7 +23,7 @@ w.eval(fs.readFileSync('app.js','utf8')+'\nwindow.app=AppUI;window.data=DataServ
  for(const category of ['Control de Acceso','Electricidad','Otros']) {
   fill('filter-brand','Dahua');w.document.querySelector(`.cat-btn[data-cat="${category}"]`).click();
   assert.equal(el('filter-brand').value,'');
-  assert.equal(el('search-results').querySelectorAll('.item-card').length,w.data.search('',category).length);
+  assert.equal(el('search-results').querySelectorAll('.item-card').length,Math.min(60,w.data.search('',category).length));
  }
  const emptyCategory=w.app.getAllCategories().find(category=>!w.data.search('',category).length);
  if(emptyCategory){
