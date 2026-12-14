@@ -1,5 +1,5 @@
 :root {
-    --primary: #0d6efd;
+    --primary: #006b9e;
     --primary-dark: #0b5ed7;
     --bg-color: #f4f6f9;
     --card-bg: #ffffff;
@@ -749,3 +749,58 @@ input, select, textarea { max-width: 100%; min-width: 0; }
 @media (max-width: 360px) { .app-header h1 { font-size: 13px; } .nav-text { font-size: 10px; } }
 .app-header { padding-top: env(safe-area-inset-top); height: calc(64px + env(safe-area-inset-top)); }
 body { padding-top: calc(64px + env(safe-area-inset-top)); }
+
+/* A7 · área técnica */
+body.dark-mode {
+    color-scheme: dark;
+    --bg-color:#04111c; --card-bg:#102330; --border-color:#355366;
+    --nav-bg:#0a1c29; --text-color:#f6faff; --text-muted:#b1c2cf;
+    --primary:#44dcff; --primary-dark:#0187ac;
+    background:radial-gradient(ellipse at top right,#102737,transparent 55%),var(--bg-color);
+    min-height:100vh;
+}
+.app-header,.bottom-nav {background:#061622f5;color:white;backdrop-filter:blur(20px)}
+.app-header {border:none}
+.brand {width:164px;max-width:54%;height:62px;object-fit:contain}
+#header-action,#all,#scan {background:none;border:0;color:inherit;font-size:14px;min-height:44px}
+#connection:before {content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#48eaba;margin-right:8px}
+#connection.offline:before {background:#ffbb69}
+#header-title {font-size:clamp(25px,7vw,32px);letter-spacing:-.8px;margin:0 0 15px}
+.search-container {position:relative}
+.search-container>svg,#scan {position:absolute;top:0;height:46px;color:var(--text-muted)}
+.search-container>svg {left:12px;pointer-events:none}
+#scan {right:0;width:44px}
+#main-search {height:46px;padding:0 38px 0 42px;font-size:16px}
+#main-search::placeholder {color:var(--text-muted)}
+#featured,.cat-btn {background:linear-gradient(145deg,#172e3e,#06121d);color:white;border:1px solid #456479;overflow:hidden}
+#featured {position:relative;isolation:isolate;text-align:left;width:100%;border-radius:16px;padding:16px;min-height:136px}
+#featured img,.cat-btn img {mask-image:radial-gradient(ellipse closest-side,#000 69%,transparent 103%);-webkit-mask-image:radial-gradient(ellipse closest-side,#000 69%,transparent 103%)}
+#featured img {position:absolute;right:-4%;top:0;width:54%;height:100%;object-fit:contain;z-index:-1}
+#featured>*:not(img) {display:block;max-width:57%;overflow-wrap:anywhere}
+#featured small,#featured b {color:#51e2ff;font-weight:650}
+#featured small {text-transform:uppercase;letter-spacing:.6px;font-size:11px}
+#featured strong {font-size:21px;margin:7px 0 3px}
+#featured span {font-size:14px;color:#d4dfe8}
+#featured b {margin-top:15px;font-size:14px}
+#view-home.active {display:flex;flex-direction:column}
+#view-home .section-title {font-size:21px;letter-spacing:-.4px;display:flex;align-items:center;justify-content:space-between;margin:17px 0 10px;min-height:26px}
+#view-home [hidden] {display:none!important}
+#all {color:var(--primary);margin:-9px 0}
+.categories-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.cat-btn {padding:4px 0 11px;gap:0}
+.cat-btn img {width:100%;height:clamp(63px,19vw,108px);object-fit:contain}
+.cat-btn strong {font-size:clamp(10px,3.15vw,15px);letter-spacing:-.3px}
+#recent-list,#view-home .section-title:has(+ #recent-list) {order:2}
+#app-status {order:3;text-align:center;margin:15px;font-size:12px}
+.item-icon,.detail-icon {overflow:hidden;background:#0d202d;color:white}
+.item-icon img,.detail-icon img {width:100%;height:100%;object-fit:contain}
+.item-icon {flex-basis:60px}
+#favorites-list-home .item-arrow {font-size:0}
+#favorites-list-home .item-arrow:after {content:"★";font-size:22px;color:var(--primary)}
+.bottom-nav {border-radius:20px 20px 0 0;border-color:#446071}
+.nav-item {color:#e1eaf2}
+.nav-item.active {color:#45dcff}
+.nav-icon {display:flex;justify-content:center}
+.dark-mode :is(.btn,.btn-ficha.primary,.doc-btn:not(.secondary),.offline-btn:not(.downloaded)) {background:#036484;color:white}
+.dark-mode .btn.danger {background:#80283b}
+:focus-visible {outline:2px solid var(--primary);outline-offset:2px}

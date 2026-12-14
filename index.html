@@ -15,7 +15,7 @@
         content="Biblioteca técnica y herramientas para instaladores de seguridad."
     >
 
-    <meta name="theme-color" content="#0d6efd">
+    <meta name="theme-color" content="#061622">
 
     <link rel="manifest" href="./manifest.json">
 
@@ -39,109 +39,75 @@
         content="Biblioteca Técnica"
     >
 
-    <link rel="stylesheet" href="./styles.css?v=1.5.0">
+    <link rel="stylesheet" href="./styles.css?v=1.6.0">
 </head>
 
-<body class="light-mode">
+<body class="dark-mode">
 
 <header class="app-header">
     <div class="header-content">
-        <div>
-            <h1 id="header-title">BIBLIOTECA TÉCNICA</h1>
-            <div id="app-status" class="header-status">Cargando biblioteca...</div>
-        </div>
-
-        <button
-            id="header-action"
-            class="header-action"
-            type="button"
-            aria-label="Abrir Más: configuración e información"
-        >
-            ⋮
-        </button>
-    </div>
-</header>
+        <img class="brand" src="./assets/a7/logo.png" alt="A7 Seguridad">
+<button id="header-action" type="button" aria-label="Abrir configuración"><span id="connection">En línea</span></button></div></header>
 
 <main class="app-main">
 
     <!-- INICIO -->
     <section id="view-home" class="view active">
 
-        <div class="hero-card">
-            <div class="hero-icon">🛠️</div>
-
-            <div>
-                <div class="hero-title">Biblioteca del técnico</div>
-                <div class="hero-subtitle">
-                    Manuales, equipos y herramientas técnicas
-                </div>
-            </div>
-        </div>
-
-        <div class="search-container">
+        <h1 id="header-title">Biblioteca técnica</h1>
+<div class="search-container"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M17 17 22 22M18 10A8 8 0 1 1 2 10A8 8 0 1 1 18 10"/></svg>
             <input
                 type="search"
                 id="main-search" aria-label="Buscar equipos"
-                placeholder="🔎 Buscar marca, modelo o equipo..."
+                placeholder="Buscar modelo o referencia"
                 autocomplete="off"
                 enterkeyhint="search"
             >
-        </div>
-
-        <div class="section-title">
-            Acceso rápido
-        </div>
+        <button id="scan" hidden aria-label="Leer código de barras en una foto"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 8V4H8M16 4H21V8M3 16V20H8M16 20H21V16M3 12H21"/></svg></button></div>
+<button id="featured" type="button" hidden></button>
+<div class="section-title">Categorías<button id="all">Ver todas</button></div>
 
         <div class="categories-grid">
 
             <button class="cat-btn" data-cat="Alarmas" type="button">
-                <span>🚨</span>
-                <strong>Alarmas</strong>
+                <img src="./assets/a7/1.jpg" alt=""><strong>Alarmas</strong>
             </button>
 
             <button class="cat-btn" data-cat="CCTV" type="button">
-                <span>📹</span>
-                <strong>CCTV</strong>
+                <img src="./assets/a7/2.jpg" alt=""><strong>CCTV</strong>
             </button>
 
             <button class="cat-btn" data-cat="Redes" type="button">
-                <span>🌐</span>
-                <strong>Redes</strong>
+                <img src="./assets/a7/3.jpg" alt=""><strong>Redes</strong>
             </button>
 
             <button class="cat-btn" data-cat="Control de Acceso" type="button">
-                <span>🚪</span>
-                <strong>Accesos</strong>
+                <img src="./assets/a7/4.jpg" alt=""><strong>Accesos</strong>
             </button>
 
             <button class="cat-btn" data-cat="Videoporteros" type="button">
-                <span>📞</span>
-                <strong>Videoporteros</strong>
+                <img src="./assets/a7/5.jpg" alt=""><strong>Videoporteros</strong>
             </button>
 
             <button class="cat-btn" data-cat="Electricidad" type="button">
-                <span>⚡</span>
-                <strong>Electricidad</strong>
+                <img src="./assets/a7/6.jpg" alt=""><strong>Electricidad</strong>
             </button>
 
-            <button class="cat-btn" data-cat="Otros" type="button">
-                <span>🔧</span>
-                <strong>Otros</strong>
-            </button>
+            
 
         </div>
 
         <div class="section-title">
-            🕘 Consultados recientemente
+            Historial
         </div>
 
         <div id="recent-list" class="items-list"></div>
 
         <div class="section-title">
-            ⭐ Favoritos
+            Favoritos
         </div>
 
-        <div id="favorites-list-home" class="items-list"></div>
+        <div id="favorites-list-home" class="items-list"></div><div id="app-status" class="header-status" role="status"></div>
 
     </section>
 
@@ -281,7 +247,7 @@
 
             <div class="about-row">
                 <span>Versión</span>
-                <strong id="settings-version">1.5.0</strong>
+                <strong id="settings-version">1.6.0</strong>
             </div>
 
             <div class="about-row">
@@ -325,7 +291,7 @@
         class="nav-item active"
         data-target="view-home"
     >
-        <span class="nav-icon">🏠</span>
+        <span class="nav-icon"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 10 12 3 21 10V21H15V14H9V21H3Z"/></svg></span>
         <span class="nav-text">Inicio</span>
     </a>
 
@@ -334,7 +300,7 @@
         class="nav-item"
         data-target="view-search"
     >
-        <span class="nav-icon">🔎</span>
+        <span class="nav-icon"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M17 17 22 22M18 10A8 8 0 1 1 2 10A8 8 0 1 1 18 10"/></svg></span>
         <span class="nav-text">Buscar</span>
     </a>
 
@@ -343,7 +309,7 @@
         class="nav-item"
         data-target="view-ficha"
     >
-        <span class="nav-icon">🔧</span>
+        <span class="nav-icon"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 2H15L20 7V22H5ZM9 11H16M9 15H16M9 7H12"/></svg></span>
         <span class="nav-text">Ficha</span>
     </a>
 
@@ -352,7 +318,7 @@
         class="nav-item"
         data-target="view-favorites"
     >
-        <span class="nav-icon">⭐</span>
+        <span class="nav-icon"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 2 15 9 22 10 17 15 18 22 12 18 6 22 7 15 2 10 9 9Z"/></svg></span>
         <span class="nav-text">Favoritos</span>
     </a>
 
@@ -361,13 +327,13 @@
         class="nav-item"
         data-target="view-more"
     >
-        <span class="nav-icon">⚙️</span>
+        <span class="nav-icon"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 12h.2M12 12h.2M20 12h.2"/></svg></span>
         <span class="nav-text">Más</span>
     </a>
 
 </nav>
 
-<script src="./app.js?v=1.5.0" defer></script>
+<script src="./app.js?v=1.6.0" defer></script>
 
 </body>
 </html>

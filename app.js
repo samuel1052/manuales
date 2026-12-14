@@ -1,6 +1,6 @@
-const APP_VERSION = "1.5.0";
+const APP_VERSION = "1.6.0";
 
-const SHELL_CACHE = "a7-seguridad-shell-v1.5.0";
+const SHELL_CACHE = "a7-seguridad-shell-v1.6.0";
 const PDF_CACHE = "a7-seguridad-pdf-v1";
 
 class StorageService {
@@ -58,7 +58,7 @@ class StorageService {
 
     static getTheme() {
         try {
-            return localStorage.getItem("biblioteca_tema") || "light";
+            return localStorage.getItem("biblioteca_tema") || "dark";
         } catch {
             return "light";
         }
@@ -249,6 +249,40 @@ const AppUI = {
         this.populateFilters();
 
         this.loadTheme();
+        const connection = document.querySelector("#connection");
+        const update = () => {
+            connection.textContent = navigator.onLine ? "En línea" : "Sin conexión";
+            connection.classList.toggle("offline", !navigator.onLine);
+        };
+        update();
+        window.addEventListener("online", update);
+        window.addEventListener("offline", update);
+        const browse = (query = "") => {
+            this.filterCat.value = this.filterBrand.value = "";
+            this.secSearch.value = query;
+            this.navigate("view-search");
+        };
+        document.querySelector("#all").onclick = () => browse();
+        const scan = document.querySelector("#scan");
+        if (window.BarcodeDetector && window.createImageBitmap) {
+            scan.hidden = false;
+            scan.onclick = () => {
+                const picker = document.createElement("input");
+                picker.type = "file";
+                picker.accept = "image/*";
+                picker.onchange = async () => {
+                    if (!picker.files.length) return;
+                    let image;
+                    try {
+                        image = await createImageBitmap(picker.files[0]);
+                        const [code] = await new BarcodeDetector().detect(image);
+                        if (code?.rawValue) return browse(code.rawValue);
+                    } catch {} finally { image?.close(); }
+                    alert("No se pudo leer el código. Busca por modelo o referencia.");
+                };
+                picker.click();
+            };
+        }
 
         this.initializeApp();
 
@@ -554,6 +588,7 @@ const AppUI = {
 
 
     navigate(viewId) {
+        window.scrollTo(0, 0);
 
         if (
             viewId !== "view-detail"
@@ -666,9 +701,7 @@ const AppUI = {
             <div class="item-left">
 
                 <div class="item-icon">
-                    ${this.getIconForCategory(
-                        item.categoria
-                    )}
+                    ${this.artwork(item) ? '<img alt="" src="./assets/a7/' + this.artwork(item) + '.jpg">' : "A7"}
                 </div>
 
                 <div class="item-card-info">
@@ -708,7 +741,28 @@ const AppUI = {
     },
 
 
+    artwork(item) {
+        const name = item.marca + " " + item.modelo;
+        if (/ajax.*hub 2/i.test(name)) return 7;
+        if (/dahua.*5208/i.test(name)) return 8;
+        return ["Alarmas","CCTV","Redes","Control de Acceso","Videoporteros","Electricidad"].indexOf(item.categoria) + 1;
+    },
+
     renderHome() {
+        const history = StorageService.getHistory().filter(id => DataService.getById(id));
+        const latest = history.length ? DataService.getById(history[0]) : null;
+        const hero = document.querySelector("#featured");
+        const art = latest ? this.artwork(latest) : 7;
+        hero.hidden = false;
+        hero.innerHTML = `
+            <small>${latest ? "Última consulta" : "A7 Seguridad"}</small>
+            <strong>${latest ? this.escape(latest.marca + " " + latest.modelo) : "Catálogo técnico"}</strong>
+            <span>${latest ? this.escape(latest.tipo || latest.categoria) : "Equipos y manuales"}</span>
+            <b>${latest ? "Ver ficha" : "Explorar"}  ›</b>
+            ${art ? '<img alt="" src="./assets/a7/' + art + '.jpg">' : ''}`;
+        hero.onclick = () => latest ? this.openDetail(latest.id) : document.querySelector("#all").click();
+        const recent = document.querySelector("#recent-list");
+        recent.hidden = recent.previousElementSibling.hidden = history.length < 2;
 
         const renderList =
             (
@@ -757,7 +811,7 @@ const AppUI = {
 
         renderList(
             "recent-list",
-            StorageService.getHistory(),
+            history.slice(1),
             "No hay consultas recientes."
         );
 
@@ -779,16 +833,7 @@ const AppUI = {
     populateFilters() {
         const categorySelection = this.filterCat?.value || "";
         const brandSelection = this.filterBrand?.value || "";
-        const grid = document.querySelector(".categories-grid");
-        for (const category of this.getAllCategories()) {
-            if ([...grid.children].some(button => button.dataset.cat === category)) continue;
-            const button = document.createElement("button");
-            button.type = "button";
-            button.className = "cat-btn";
-            button.dataset.cat = category;
-            button.innerHTML = `<span>${this.getIconForCategory(category)}</span><strong>${this.escape(category)}</strong>`;
-            grid.appendChild(button);
-        }
+        
 
 
         if (this.filterCat) {
@@ -1202,9 +1247,7 @@ const AppUI = {
             <div class="detail-header">
 
                 <div class="detail-icon">
-                    ${this.getIconForCategory(
-                        item.categoria
-                    )}
+                    ${this.artwork(item) ? '<img alt="" src="./assets/a7/' + this.artwork(item) + '.jpg">' : "A7"}
                 </div>
 
                 <div class="muted">
