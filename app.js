@@ -1,6 +1,6 @@
-const APP_VERSION = "1.6.0";
+const APP_VERSION = "1.7.0";
 
-const SHELL_CACHE = "a7-seguridad-shell-v1.6.0";
+const SHELL_CACHE = "a7-seguridad-shell-v1.7.0";
 const PDF_CACHE = "a7-seguridad-pdf-v1";
 
 class StorageService {
@@ -106,6 +106,8 @@ class DataService {
 
             const brands = {dahua: "Dahua", hikvision: "Hikvision", risco: "Risco",
                 ezviz: "EZVIZ", "tp-link": "TP-Link", ubiquiti: "Ubiquiti"};
+            const pictures = fetch("./catalogos/fotos.json")
+                .then(r => r.ok ? r.json() : {}).catch(() => ({}));
             const existingUpdates = fetch("./catalogos/actualizaciones.json", {cache: "no-cache"})
                 .then(response => response.ok ? response.json() : {})
                 .catch(() => ({}));
@@ -125,6 +127,7 @@ class DataService {
             const updates = await existingUpdates;
             const originals = data.map(item => Object.hasOwn(updates, item.id)
                 ? {...item, documentos: {...item.documentos, ...updates[item.id]}} : item);
+            this.photos = await pictures;
             this.manuals = originals.concat(...loads);
 
             return true;
@@ -701,7 +704,7 @@ const AppUI = {
             <div class="item-left">
 
                 <div class="item-icon">
-                    ${this.artwork(item) ? '<img alt="" src="./assets/a7/' + this.artwork(item) + '.jpg">' : "A7"}
+                    ${this.artwork(item)}
                 </div>
 
                 <div class="item-card-info">
@@ -741,25 +744,37 @@ const AppUI = {
     },
 
 
+    // A leading asterisk identifies shared series artwork.
     artwork(item) {
-        const name = item.marca + " " + item.modelo;
-        if (/ajax.*hub 2/i.test(name)) return 7;
-        if (/dahua.*5208/i.test(name)) return 8;
-        return ["Alarmas","CCTV","Redes","Control de Acceso","Videoporteros","Electricidad"].indexOf(item.categoria) + 1;
+        const entry = DataService.photos?.[item.id];
+        const empty = '<span class="photo-empty">Sin foto</span>';
+        if (!entry) return empty;
+        const shared = entry.startsWith("*");
+        const src = shared ? entry.slice(1) : entry;
+        // Use the manufacturer's smaller rendition on mobile.
+        const resized = src.startsWith("https://cdn.ecomm.ui.com/")
+            ? "https://images.svc.ui.com/?u=" + encodeURIComponent(src) + "&q=75&w=384"
+            : src;
+        const backup = resized !== src ? ' data-original="' + this.escape(src) + '"' : "";
+        const label = shared ? "Imagen de serie" : item.marca + " " + item.modelo;
+        return '<span class="equipment-photo">' +
+            '<img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="' +
+            this.escape(resized) + '"' + backup + ' alt="' + this.escape(label) + '">' +
+            (shared ? '<small>Serie</small>' : '') + '</span>';
     },
 
     renderHome() {
         const history = StorageService.getHistory().filter(id => DataService.getById(id));
         const latest = history.length ? DataService.getById(history[0]) : null;
         const hero = document.querySelector("#featured");
-        const art = latest ? this.artwork(latest) : 7;
+        const art = latest ? this.artwork(latest) : '<img alt="" src="./assets/a7/7.jpg">';
         hero.hidden = false;
         hero.innerHTML = `
             <small>${latest ? "Última consulta" : "A7 Seguridad"}</small>
             <strong>${latest ? this.escape(latest.marca + " " + latest.modelo) : "Catálogo técnico"}</strong>
             <span>${latest ? this.escape(latest.tipo || latest.categoria) : "Equipos y manuales"}</span>
             <b>${latest ? "Ver ficha" : "Explorar"}  ›</b>
-            ${art ? '<img alt="" src="./assets/a7/' + art + '.jpg">' : ''}`;
+            ${art}`;
         hero.onclick = () => latest ? this.openDetail(latest.id) : document.querySelector("#all").click();
         const recent = document.querySelector("#recent-list");
         recent.hidden = recent.previousElementSibling.hidden = history.length < 2;
@@ -1247,7 +1262,7 @@ const AppUI = {
             <div class="detail-header">
 
                 <div class="detail-icon">
-                    ${this.artwork(item) ? '<img alt="" src="./assets/a7/' + this.artwork(item) + '.jpg">' : "A7"}
+                    ${this.artwork(item)}
                 </div>
 
                 <div class="muted">
@@ -1565,3 +1580,21 @@ document.addEventListener(
     "DOMContentLoaded",
     () => AppUI.init()
 );
+
+// A missing or offline image must never suggest another model.
+document.addEventListener("error", event => {
+    const photo = event.target.closest?.(".equipment-photo");
+    if (!photo) return;
+    const img = event.target;
+    if (img.src.startsWith("https:")) {
+        navigator.serviceWorker?.controller?.postMessage({type: "BROKEN_PHOTO", url: img.src});
+    }
+    if (img.dataset.original) {
+        const original = img.dataset.original;
+        delete img.dataset.original;
+        img.src = original;
+        return;
+    }
+    photo.className = "photo-empty";
+    photo.textContent = navigator.onLine ? "Sin foto" : "Sin conexión";
+}, true);

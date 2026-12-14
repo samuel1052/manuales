@@ -1,7 +1,7 @@
-const APP_VERSION = "1.6.0";
+const APP_VERSION = "1.7.0";
 const SHELL_CACHE = `a7-seguridad-shell-v${APP_VERSION}`;
 const PDF_CACHE = "a7-seguridad-pdf-v1";
-const CATALOG_FILES = ["actualizaciones", "dahua", "hikvision", "risco", "ezviz", "tp-link", "ubiquiti"].map(name => `./catalogos/${name}.json`);
+const CATALOG_FILES = ["fotos", "actualizaciones", "dahua", "hikvision", "risco", "ezviz", "tp-link", "ubiquiti"].map(name => `./catalogos/${name}.json`);
 const SHELL_FILES = ["./assets/a7/logo.png", ...Array.from({length:8}, (_,i) => `./assets/a7/${i+1}.jpg`), "./", "./index.html", `./styles.css?v=${APP_VERSION}`, `./app.js?v=${APP_VERSION}`, "./manifest.json", "./manuales.json", ...CATALOG_FILES, "./assets/icons/icon-192.png", "./assets/icons/icon-512.png"];
 const shellURL = path => new URL(path, self.registration.scope).href;
 
@@ -52,14 +52,40 @@ self.addEventListener("activate", event => {
 });
 
 self.addEventListener("message", event => {
+    if (event.data?.type === "BROKEN_PHOTO") {
+        event.waitUntil(caches.open(PHOTO_CACHE).then(cache => cache.delete(event.data.url)));
+        return;
+    }
     if (event.data?.type === "OFFLINE_STATUS") {
         event.waitUntil(shellReady().then(ready => event.ports[0]?.postMessage({ready, version: APP_VERSION})));
     }
 });
 
+// Keep a bounded, separate cache for manufacturer images viewed on this device.
+const PHOTO_CACHE = "a7-photos-v1";
+const photoHosts = new Set(["images.svc.ui.com", "static.tp-link.com", "cdn.ecomm.ui.com", "mfs.ezvizlife.com",
+    "ajax.systems", "riscogroup.com"]);
+async function photoResponse(request) {
+    const cache = await caches.open(PHOTO_CACHE);
+    const saved = await cache.match(request);
+    if (saved) return saved;
+    const response = await fetch(request);
+    if (response.ok || response.type === "opaque") {
+        try {
+            await cache.put(request, response.clone());
+            const keys = await cache.keys();
+            await Promise.all(keys.slice(0, Math.max(0, keys.length - 40)).map(key => cache.delete(key)));
+        } catch { /* Storage may be full. Still display the online image. */ }
+    }
+    return response;
+}
 self.addEventListener("fetch", event => {
     const request = event.request;
     const url = new URL(request.url);
+    if (request.destination === "image" && url.protocol === "https:" && photoHosts.has(url.hostname)) {
+        event.respondWith(photoResponse(request));
+        return;
+    }
     if (request.method !== "GET" || url.origin !== self.location.origin) return;
     event.respondWith((async () => {
         if (url.pathname.toLowerCase().endsWith(".pdf")) {
